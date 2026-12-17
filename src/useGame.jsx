@@ -1,13 +1,15 @@
-import { useEffect, useMemo, useRef } from 'react'
-import useApple from './useApple.jsx'
+import { useMemo } from 'react'
 import useSnake from './useSnake.jsx'
-import { CELL_SIZE } from './grid.jsx'
 
-function useGame(width, height) {
-  const apple = useApple(width, height)
-  const snake = useSnake(width, height)
-  const viewportRef = useRef(null)
-
+function useGame(width, height, speed, difficulty) {
+  const {
+    snake,
+    apple,
+    gameOver,
+    facing,
+    score,
+    delay,
+  } = useSnake(width, height, speed, difficulty)
 
   const grid = useMemo(() => {
     return Array.from(
@@ -17,20 +19,6 @@ function useGame(width, height) {
         y: Math.floor(index / width),
       })
     )
-  }, [width, height])
-
-  useEffect(() => {
-    const viewport = viewportRef.current
-
-    if (!viewport) {
-      return
-    }
-
-    viewport.scrollLeft =
-      Math.floor(width / 2) * CELL_SIZE - viewport.clientWidth / 2
-
-    viewport.scrollTop =
-      Math.floor(height / 2) * CELL_SIZE - viewport.clientHeight / 2
   }, [width, height])
 
   const cells = useMemo(() => {
@@ -44,34 +32,45 @@ function useGame(width, height) {
       return {
         key,
         isSnake: snakeCells.has(key),
+        isHead: cell.x === snake[0].x && cell.y === snake[0].y,
+        isApple: apple !== null && cell.x === apple.x && cell.y === apple.y,
       }
     })
-  }, [grid, snake])
+  }, [grid, snake, apple])
+
+  const viewportStyle = {
+    width: `min(90vw, 600px, ${(70 * width) / height}vh)`,
+  }
 
   const fieldStyle = {
-    width: width * CELL_SIZE,
-    height: height * CELL_SIZE,
+    aspectRatio: `${width} / ${height}`,
+    '--apple-size': `${80 / width}cqw`,
   }
 
   const gridStyle = {
-    gridTemplateColumns: `repeat(${width}, ${CELL_SIZE}px)`,
-    gridTemplateRows: `repeat(${height}, ${CELL_SIZE}px)`,
+    gridTemplateColumns: `repeat(${width}, minmax(0, 1fr))`,
+    gridTemplateRows: `repeat(${height}, minmax(0, 1fr))`,
   }
 
-  const appleStyle = {
-    left: apple.x * CELL_SIZE,
-    top: apple.y * CELL_SIZE,
-    width: CELL_SIZE,
-    height: CELL_SIZE,
-    fontSize: CELL_SIZE * 0.75,
+  let headAngle = 0
+
+  if (facing.x === -1) {
+    headAngle = 180
+  } else if (facing.y === -1) {
+    headAngle = -90
+  } else if (facing.y === 1) {
+    headAngle = 90
   }
 
   return {
     cells,
-    viewportRef,
+    viewportStyle,
     fieldStyle,
     gridStyle,
-    appleStyle,
+    gameOver,
+    headAngle,
+    score,
+    delay,
   }
 }
 

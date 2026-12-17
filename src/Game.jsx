@@ -1,32 +1,42 @@
 import Cell from './Cell.jsx'
 import useGame from './useGame.jsx'
 
-function Game({ width, height }) {
+function Game({ width, height, speed, difficulty }) {
   const {
     cells,
-    viewportRef,
+    viewportStyle,
     fieldStyle,
     gridStyle,
-    appleStyle,
-  } = useGame(width, height)
+    gameOver,
+    headAngle,
+    score,
+    delay,
+  } = useGame(width, height, speed, difficulty)
 
   return (
-    <div className="snake-viewport" ref={viewportRef}>
-      <div className="snake-field" style={fieldStyle}>
-        <div className="snake-grid" style={gridStyle}>
-          {cells.map((cell) => (
-            <Cell
-              key={cell.key}
-              isSnake={cell.isSnake}
-            />
-          ))}
-        </div>
+    <>
+      <p>
+        Яблок съедено: {score} | Шаг: {delay} мс
+      </p>
 
-        <div className="snake-apple" style={appleStyle}>
-          🍎
+      {gameOver && <h2>Кирилл не скушал все яблочки 😭</h2>}
+
+      <div className="snake-viewport" style={viewportStyle}>
+        <div className="snake-field" style={fieldStyle}>
+          <div className="snake-grid" style={gridStyle}>
+            {cells.map((cell) => (
+              <Cell
+                key={cell.key}
+                isSnake={cell.isSnake}
+                isHead={cell.isHead}
+                isApple={cell.isApple}
+                headAngle={cell.isHead ? headAngle : 0}
+              />
+            ))}
+          </div>
         </div>
       </div>
-    </div>
+    </>
   )
 }
 
