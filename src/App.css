@@ -73,3 +73,19 @@
   background-position: center;
   line-height: 31;
 }
+
+/* snake-obstacles-begin */
+.snake-cell-obstacle {
+  background-color: #555;
+}
+.snake-head {
+  background-image: none;
+}
+.snake-head-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: transform 0.1s linear;
+}
+/* snake-obstacles-end */
